@@ -1,0 +1,557 @@
+/* ==========================================================================
+   1. Variables and base
+   ========================================================================== */
+
+:root {
+  --bg: #0d1730;
+  --panel: #142245;
+  --ink: #e8eefc;
+  --dim: #a3b1d1;
+  --line: #2c3f6e;
+  --accent: #ff9b54;
+
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 70px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 var(--font-body);
+}
+
+a {
+  color: inherit;
+}
+
+p + p {
+  margin-top: 14px;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: auto;
+  padding: 0 20px;
+}
+
+section {
+  padding-block: 70px;
+  border-top: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   2. Typography
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+nav a:first-child,
+.btn,
+.stat b {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  margin: 12px 0 18px;
+  font-size: clamp(2.7rem, 7.4vw, 5.2rem);
+  line-height: 1;
+}
+
+h2 {
+  margin-bottom: 30px;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+em {
+  color: var(--accent);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+h1 em {
+  font-size: 1.18em;
+}
+
+h2 em {
+  font-size: 1.15em;
+}
+
+.meta {
+  color: var(--accent);
+  font: 13px var(--font-mono);
+}
+
+.lead {
+  max-width: 34em;
+  color: var(--dim);
+  font-size: 1.13rem;
+}
+
+svg text {
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   3. Navigation and scroll progress
+   ========================================================================== */
+
+#bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+nav .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding-block: 14px;
+}
+
+nav a {
+  position: relative;
+  color: var(--dim);
+  text-decoration: none;
+}
+
+nav a:first-child {
+  margin-right: auto;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+nav a.on {
+  color: var(--ink);
+}
+
+nav a:not(:first-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+
+nav a:hover::after,
+nav a.on::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   4. Hero and buttons
+   ========================================================================== */
+
+header {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+header .wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 30px;
+  align-items: center;
+  padding-block: 70px;
+}
+
+#stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.btn {
+  padding: 10px 20px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.btn.main {
+  background: var(--accent);
+  color: #0d1730;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+}
+
+/* ==========================================================================
+   5. Rocket drawing
+   ========================================================================== */
+
+.pad {
+  text-align: center;
+}
+
+.draw {
+  width: 100%;
+  max-height: 440px;
+  overflow: visible;
+}
+
+#flame {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.firing #flame {
+  opacity: 1;
+  animation: flicker 0.12s linear infinite alternate;
+}
+
+/* Labels dim during launch */
+.draw > g:not(.float) {
+  transition: opacity 0.4s;
+}
+
+.firing > g:not(.float) {
+  opacity: 0.12;
+}
+
+#launch {
+  margin-top: 10px;
+  padding: 8px 18px;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  border-radius: 99px;
+  font: 13px var(--font-mono);
+  cursor: pointer;
+}
+
+#launch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+
+/* ==========================================================================
+   About
+   ========================================================================== */
+
+.two {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+}
+
+dl {
+  align-self: start;
+  padding: 22px;
+  background: var(--panel);
+  border-radius: 8px;
+}
+
+dt {
+  color: var(--accent);
+  font: 12px var(--font-mono);
+}
+
+dd {
+  margin-bottom: 14px;
+}
+
+dd:last-child {
+  margin: 0;
+}
+
+/* ==========================================================================
+   Project cards
+   ========================================================================== */
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  margin-bottom: 24px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.card > div {
+  padding: 24px;
+}
+
+.card ul {
+  margin-top: 10px;
+  padding-left: 18px;
+  color: var(--dim);
+}
+
+/* Spotlight that follows the pointer */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(320px at var(--x, 50%) var(--y, 50%), #ff9b5422, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.card:hover::after {
+  opacity: 1;
+}
+
+figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  background: repeating-linear-gradient(45deg, transparent 0 12px, #ffffff08 12px 13px);
+}
+
+figure span {
+  color: var(--dim);
+  font: 13px var(--font-mono);
+}
+
+figure img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+i {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font: normal 12px var(--font-mono);
+}
+
+/* ==========================================================================
+   9. Skills grid 
+   ========================================================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 20px;
+}
+
+.grid > div {
+  position: relative;
+  padding: 20px;
+  background: var(--panel);
+  border-top: 3px solid var(--accent);
+}
+
+.grid ul {
+  margin-top: 8px;
+  padding: 0;
+  color: var(--dim);
+  list-style: none;
+}
+
+/* ==========================================================================
+   10. Animations
+   ========================================================================== */
+
+/* Hover lift for cards and skill boxes */
+.card,
+.grid > div {
+  transition:
+    transform 0.25s,
+    border-color 0.25s;
+}
+
+.card:hover,
+.grid > div:hover {
+  border-color: var(--accent);
+  transform: translateY(-5px);
+}
+
+/* Headline and hero text entrance */
+.w {
+  display: inline-block;
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--n) * 90ms);
+}
+
+header .meta,
+.lead,
+header .btns {
+  animation: rise 0.8s both;
+}
+
+header .lead {
+  animation-delay: 0.5s;
+}
+
+header .btns {
+  animation-delay: 0.65s;
+}
+
+/* Rocket outline draws itself, then floats */
+.js .draw .ink {
+  stroke-dasharray: 1;
+  animation: ink 1.8s ease both;
+}
+
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* Fade in on scroll */
+.js .reveal {
+  opacity: 0;
+  translate: 0 36px;
+  transition:
+    opacity 0.7s,
+    translate 0.7s,
+    transform 0.25s,
+    border-color 0.25s;
+}
+
+.js .reveal.in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(4deg);
+  }
+}
+
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes flicker {
+  to {
+    transform: scaleY(1.35);
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
+   11. Responsive and accessibility
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  header .wrap,
+  .two,
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+
+
+  .draw {
+    max-height: 340px;
+  }
+
+  figure {
+    min-height: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    translate: none;
+  }
+
+  #launch {
+    display: none;
+  }
+}
